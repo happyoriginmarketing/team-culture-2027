@@ -73,6 +73,18 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
 .login{width:min(360px,100%)}.login .field{margin-top:12px}
 [hidden]{display:none!important}
 .field input:disabled,.field select:disabled{background:#f6f7fb;color:var(--ink);opacity:1}
+.field{min-width:0}
+.field input[type="date"],.field input[type="time"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:44px}
+.field input::-webkit-date-and-time-value{text-align:left;margin:0}
+.dday{margin-top:22px;background:#202b43;color:#fff;border-radius:18px;padding:18px 20px}
+.dday strong{display:block;font-size:30px}.dday span{font-size:13px;color:#c5cde0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0 0 4px}.panel p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:460px}
+.stamp{aspect-ratio:1;border:2px dashed #cfd5e2;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.stamp.on{border:3px solid #c2413b;color:#c2413b;font-weight:900;transform:rotate(-9deg)}
+#names{width:100%;border:1px solid #dfe4ed;border-radius:10px;padding:11px;font:inherit;margin-bottom:10px}
+#winner{font-size:28px;font-weight:800;text-align:center;min-height:42px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -81,6 +93,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
     <div class="eyebrow">ANNUAL TEAM PROGRAM · 2027</div>
     <h1>TEAM CULTURE DAY</h1>
     <div class="subtitle">우리 팀의 즐거운 1년 · 함께 경험하고, 함께 웃는 시간</div>
+    <div class="dday" id="dday" aria-live="polite"></div>
     <div class="stats" aria-label="연간 활동 요약">
       <div class="stat"><strong>10회</strong><span>연간 활동 예정</span></div>
       <div class="stat"><strong>4명</strong><span>팀장 포함 참여 인원</span></div>
@@ -136,6 +149,18 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
       <div class="card-top"><span class="month">12 / DEC</span><span class="pill">휴식</span></div><h3 class="activity">WINTER BREAK</h3><p class="description">한겨울 휴식</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
     </button>
   </main>
+  <section class="panel">
+    <h2>올해의 스탬프판</h2>
+    <p id="stampText"></p>
+    <div class="stamps" id="stamps"></div>
+  </section>
+  <section class="panel">
+    <h2>랜덤 뽑기</h2>
+    <p>총무나 간식 당번을 정해보세요. 이름은 쉼표로 구분합니다.</p>
+    <input id="names" aria-label="참여자 이름" value="팀장, 팀원1, 팀원2, 팀원3">
+    <button type="button" class="action primary" id="draw">뽑기</button>
+    <div id="winner" aria-live="polite"></div>
+  </section>
   <footer>
     <strong>운영 기준</strong><br>
     팀장 포함 4명 · 연간 10회 · 음주 및 저녁식사 제외 · 문화·체험·친목활동 중심<br>
@@ -227,12 +252,72 @@ document.addEventListener('DOMContentLoaded', function () {
     wrap.appendChild(input); fieldsBox.appendChild(wrap);
   }
 
+  function activityCards() {
+    return Array.from(document.querySelectorAll('.card[data-month]:not(.break)'));
+  }
+  function renderExtras() {
+    const cards = activityCards();
+    const box = document.getElementById('stamps');
+    box.textContent = '';
+    let count = 0;
+    cards.forEach(function (card) {
+      const on = !!done[card.dataset.month];
+      if (on) count++;
+      const el = document.createElement('div');
+      el.className = 'stamp' + (on ? ' on' : '');
+      el.textContent = card.dataset.month + '월' + (on ? ' ✓' : '');
+      el.title = card.dataset.title;
+      box.appendChild(el);
+    });
+    document.getElementById('stampText').textContent = count === cards.length
+      ? '🎉 올해 완주!' : count + ' / ' + cards.length + '개 · 완주까지 ' + (cards.length - count) + '개';
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let dated = null, undated = null;
+    cards.forEach(function (card) {
+      const month = card.dataset.month;
+      if (done[month]) return;
+      const value = (dataByMonth[month] || {}).date;
+      if (value) {
+        const parts = value.split('-').map(Number);
+        const days = Math.round((new Date(parts[0], parts[1] - 1, parts[2]) - today) / 86400000);
+        if (days >= 0 && (!dated || days < dated.days)) dated = { days: days, card: card };
+      } else if (!undated && new Date(2027, Number(month), 0) >= today) undated = card;
+    });
+    // 날짜를 넣지 않은 더 이른 달이 있으면 그 달을 먼저 안내
+    if (dated && undated && Number(undated.dataset.month) < Number(dated.card.dataset.month)) dated = null;
+    const target = dated ? dated.card : undated;
+    const dday = document.getElementById('dday');
+    dday.textContent = '';
+    const big = document.createElement('strong'), small = document.createElement('span');
+    big.textContent = dated ? (dated.days === 0 ? 'D-DAY' : 'D-' + dated.days) : (target ? '날짜 미정' : '예정 없음');
+    small.textContent = target ? '다음 모임 · ' + target.dataset.month + '월 ' + target.dataset.title : '남은 일정이 없습니다';
+    dday.append(big, small);
+  }
+
+  document.getElementById('draw').addEventListener('click', function () {
+    const button = this, out = document.getElementById('winner');
+    const names = document.getElementById('names').value.split(',').map(function (n) { return n.trim(); }).filter(Boolean);
+    if (!names.length) { out.textContent = '이름을 입력하세요'; return; }
+    try { localStorage.setItem('team-culture-names', document.getElementById('names').value); } catch (e) {}
+    const pick = function () { return names[Math.floor(Math.random() * names.length)]; };
+    button.disabled = true;
+    let turns = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 15;
+    (function spin() {
+      if (turns-- > 0) { out.textContent = pick(); setTimeout(spin, 90); }
+      else { out.textContent = '🎯 ' + pick(); button.disabled = false; }
+    })();
+  });
+  try { const n = localStorage.getItem('team-culture-names'); if (n) document.getElementById('names').value = n; } catch (e) {}
+
   function renderCard(card) {
     const month = card.dataset.month;
     const isDone = !!done[month];
     card.classList.toggle('completed', isDone);
     const bottom = card.querySelector('.card-bottom');
     if (!bottom) return;
+    renderExtras();
     let mark = bottom.querySelector('.done');
     if (isDone && !mark) { mark = document.createElement('span'); mark.className = 'done'; mark.textContent = '완료'; bottom.appendChild(mark); }
     if (!isDone && mark) mark.remove();
