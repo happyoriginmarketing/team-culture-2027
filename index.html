@@ -54,7 +54,9 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin
 footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);font-size:12px;line-height:1.7}
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
 .modal-backdrop.open{display:flex}
-.modal{width:min(440px,100%);background:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.2)}
+.modal{width:min(620px,100%);max-height:min(88vh,900px);overflow:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.2)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800;color:#59647a}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe4ed;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;color:var(--ink);background:#fff}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #9bb5ef;border-color:#819ef0}.saved-line{font-size:12px;color:#16804d;min-height:18px;margin:10px 0 0}.map-link{font-size:12px;color:#2458a6;text-decoration:none;font-weight:700}.modal-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}.modal-actions .primary{flex:1}
 .modal-head{display:flex;justify-content:space-between;align-items:center}
 .modal h3{font-size:24px;margin:16px 0 7px;letter-spacing:-.04em}
 .modal p{color:var(--muted);font-size:14px;line-height:1.65}
@@ -65,6 +67,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
 .secondary{background:#f0f2f6;color:#3c465b}
 .note{font-size:11px!important;margin-top:14px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.detail-grid{grid-template-columns:1fr}.modal{padding:19px}.field.full{grid-column:auto}}
 @media(max-width:430px){.wrap{width:min(100% - 24px,1100px)}header{padding-top:34px}.grid{gap:9px}.card{padding:14px;min-height:150px;border-radius:16px}.activity{font-size:16px}.card-top{margin-bottom:19px}.stat{padding:14px}.stat strong{font-size:24px}}
 </style>
 </head>
@@ -139,8 +142,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
   <div class="modal">
     <div class="modal-head"><span class="eyebrow" id="modalMonth">MONTH</span><button class="close" id="close" aria-label="닫기">×</button></div>
     <h3 id="modalTitle">활동명</h3><p id="modalDesc"></p>
-    <div class="modal-actions"><button class="action primary" id="toggleDone">진행 완료로 표시</button><button class="action secondary" id="close2">닫기</button></div>
-    <p class="note">완료 표시는 현재 사용 중인 브라우저에만 저장됩니다. 팀원 간 상태를 함께 공유하려면 별도의 공동 저장 기능이 필요합니다.</p>
+    <div id="detailFields" class="detail-grid"></div>
+    <div id="mapArea"></div>
+    <p class="saved-line" id="savedLine" aria-live="polite"></p>
+    <div class="modal-actions"><button class="action primary" id="saveDetails">상세정보 저장</button><button class="action secondary" id="toggleDone">진행 완료로 표시</button><button class="action secondary" id="close2">닫기</button></div>
+    <p class="note">입력한 상세정보와 완료 표시는 현재 브라우저에 저장됩니다. 다른 팀원과 동일한 내용을 공유하려면 각자 입력하거나 별도의 공동 저장 기능을 연결해야 합니다.</p>
   </div>
 </div>
 <script>
@@ -149,44 +155,97 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
   const modal = document.getElementById('modal');
   const closeButtons = [document.getElementById('close'), document.getElementById('close2')];
   const doneButton = document.getElementById('toggleDone');
+  const saveButton = document.getElementById('saveDetails');
+  const fieldsBox = document.getElementById('detailFields');
+  const savedLine = document.getElementById('savedLine');
   let currentCard = null;
   const key = 'team-culture-2027-completed';
-  let completed = {};
+  const detailKey = 'team-culture-2027-details';
+  let completed = {}, details = {};
   try { completed = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) {}
+  try { details = JSON.parse(localStorage.getItem(detailKey) || '{}'); } catch(e) {}
+  const common = [
+    {id:'date',label:'활동 날짜',placeholder:'예: 2027-01-15',type:'date'},
+    {id:'start',label:'시작 시간',placeholder:'예: 14:00',type:'time'},
+    {id:'duration',label:'예상 소요시간',placeholder:'예: 약 2시간'},
+    {id:'status',label:'예약 상태',type:'select',options:['미정','장소 확인 중','예약 예정','예약 완료']},
+    {id:'memo',label:'기타 안내',placeholder:'집결 장소, 준비물 등',full:true}
+  ];
+  const movieFields = [
+    {id:'movie',label:'영화 제목',placeholder:'관람할 영화 제목'},
+    {id:'venue',label:'영화관',placeholder:'예: CGV 순천'},
+    {id:'hall',label:'상영관',placeholder:'예: 3관'},
+    {id:'showtime',label:'상영 시간',placeholder:'예: 14:30 시작'},
+    {id:'address',label:'주소',placeholder:'영화관 주소',full:true},
+    ...common
+  ];
+  const activityFields = [
+    {id:'venue',label:'장소 / 업체명',placeholder:'방문할 매장 또는 업체명'},
+    {id:'address',label:'주소',placeholder:'도로명 주소',full:true},
+    ...common
+  ];
+  function makeField(f, value='') {
+    const wrap=document.createElement('div'); wrap.className='field'+(f.full?' full':'');
+    const label=document.createElement('label'); label.htmlFor='f_'+f.id; label.textContent=f.label; wrap.appendChild(label);
+    let el;
+    if(f.type==='select') { el=document.createElement('select'); f.options.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);}); }
+    else { el=document.createElement('input'); el.type=f.type||'text'; el.placeholder=f.placeholder||''; }
+    el.id='f_'+f.id; el.dataset.field=f.id; el.value=value||''; wrap.appendChild(el); return wrap;
+  }
   function paint(card) {
     const isDone = !!completed[card.dataset.month];
     card.classList.toggle('completed', isDone);
     const bottom = card.querySelector('.card-bottom');
     let status = bottom.querySelector('.done');
-    if (isDone && !status) {
-      status = document.createElement('span');
-      status.className = 'done';
-      status.textContent = '완료';
-      bottom.appendChild(status);
-    } else if (!isDone && status) status.remove();
+    if (isDone && !status) { status=document.createElement('span');status.className='done';status.textContent='완료';bottom.appendChild(status); }
+    else if (!isDone && status) status.remove();
+    const d=details[card.dataset.month]||{};
+    const desc=card.querySelector('.description');
+    if(d.venue || d.movie || d.date || d.start) {
+      const summary=[d.movie,d.venue,d.date,d.start].filter(Boolean).join(' · ');
+      desc.textContent=summary;
+    }
   }
-  cards.forEach(card => {
-    paint(card);
-    card.addEventListener('click', () => {
-      currentCard = card;
-      document.getElementById('modalMonth').textContent = `2027년 ${card.dataset.month}월 · ${card.dataset.type}`;
-      document.getElementById('modalTitle').textContent = card.dataset.title;
-      document.getElementById('modalDesc').textContent = card.dataset.desc;
-      doneButton.textContent = completed[card.dataset.month] ? '완료 표시 해제' : '진행 완료로 표시';
-      modal.classList.add('open');
-    });
-  });
+  function openCard(card) {
+    currentCard=card;
+    const month=card.dataset.month, type=card.dataset.type, d=details[month]||{};
+    document.getElementById('modalMonth').textContent=`2027년 ${month}월 · ${type}`;
+    document.getElementById('modalTitle').textContent=card.dataset.title;
+    document.getElementById('modalDesc').textContent=card.dataset.desc;
+    fieldsBox.replaceChildren();
+    if(type==='휴식') {
+      const msg=document.createElement('p');msg.textContent='휴식 월입니다. 별도 활동 일정은 없습니다.';fieldsBox.appendChild(msg);
+    } else {
+      const list=type==='영화'?movieFields:activityFields;
+      list.forEach(f=>fieldsBox.appendChild(makeField(f,d[f.id])));
+    }
+    const mapArea=document.getElementById('mapArea');mapArea.replaceChildren();
+    if(d.address) {const a=document.createElement('a');a.className='map-link';a.target='_blank';a.rel='noopener';a.href='https://map.naver.com/p/search/'+encodeURIComponent(d.address);a.textContent='네이버 지도에서 장소 보기 ↗';mapArea.appendChild(a);}
+    savedLine.textContent='';
+    doneButton.textContent=completed[month]?'완료 표시 해제':'진행 완료로 표시';
+    modal.classList.add('open');
+  }
+  cards.forEach(card=>{paint(card);card.addEventListener('click',()=>openCard(card));});
   function close(){modal.classList.remove('open');currentCard=null;}
   closeButtons.forEach(b=>b.addEventListener('click',close));
   modal.addEventListener('click',e=>{if(e.target===modal)close();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  saveButton.addEventListener('click',()=>{
+    if(!currentCard)return;
+    const month=currentCard.dataset.month, data={};
+    fieldsBox.querySelectorAll('[data-field]').forEach(el=>data[el.dataset.field]=el.value.trim());
+    details[month]=data;
+    try{localStorage.setItem(detailKey,JSON.stringify(details));savedLine.textContent='상세정보가 이 브라우저에 저장되었습니다.';}catch(e){savedLine.textContent='저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';}
+    paint(currentCard);
+    const mapArea=document.getElementById('mapArea');mapArea.replaceChildren();
+    if(data.address){const a=document.createElement('a');a.className='map-link';a.target='_blank';a.rel='noopener';a.href='https://map.naver.com/p/search/'+encodeURIComponent(data.address);a.textContent='네이버 지도에서 장소 보기 ↗';mapArea.appendChild(a);}
+  });
   doneButton.addEventListener('click',()=>{
     if(!currentCard)return;
     const m=currentCard.dataset.month;
-    if(completed[m]) delete completed[m]; else completed[m]=true;
-    try { localStorage.setItem(key,JSON.stringify(completed)); } catch(e) {}
-    paint(currentCard);
-    doneButton.textContent=completed[m]?'완료 표시 해제':'진행 완료로 표시';
+    if(completed[m])delete completed[m];else completed[m]=true;
+    try{localStorage.setItem(key,JSON.stringify(completed));}catch(e){}
+    paint(currentCard);doneButton.textContent=completed[m]?'완료 표시 해제':'진행 완료로 표시';
   });
 })();
 </script>
