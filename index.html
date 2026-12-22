@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>TEAM CULTURE 2027</title>
+<style>
+:root{
+  --bg:#f6f7fb;--paper:#fff;--ink:#172033;--muted:#778096;--line:#e8ebf2;
+  --movie:#dceaff;--movie-ink:#2458a6;
+  --active:#dcf3e6;--active-ink:#176b43;
+  --board:#f0e4ff;--board-ink:#7040a0;
+  --break:#eceef2;--break-ink:#747b89;
+  --shadow:0 12px 34px rgba(31,43,71,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+button{font:inherit}
+.wrap{width:min(1100px,calc(100% - 36px));margin:0 auto}
+header{padding:48px 0 24px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;color:#65718a}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin:10px 0}
+.subtitle{color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 30px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px 18px;box-shadow:var(--shadow)}
+.stat strong{display:block;font-size:27px;letter-spacing:-.04em}
+.stat span{font-size:12px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 26px}
+.legend span{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#4c566d;background:#fff;border:1px solid var(--line);padding:8px 11px;border-radius:999px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}
+.section-head h2{font-size:19px;margin:0;letter-spacing:-.03em}
+.section-head p{font-size:12px;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:32px}
+.card{position:relative;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:18px;min-height:156px;cursor:pointer;box-shadow:0 4px 16px rgba(31,43,71,.035);transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card:focus-visible,button:focus-visible{outline:3px solid #819ef0;outline-offset:3px}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}
+.month{font-size:12px;font-weight:800;letter-spacing:.12em;color:#8992a5}
+.pill{font-size:11px;font-weight:800;border-radius:999px;padding:6px 9px}
+.movie .pill{background:var(--movie);color:var(--movie-ink)}
+.active .pill{background:var(--active);color:var(--active-ink)}
+.board .pill{background:var(--board);color:var(--board-ink)}
+.break .pill{background:var(--break);color:var(--break-ink)}
+.activity{font-size:19px;font-weight:800;letter-spacing:-.04em;margin:0 0 7px}
+.description{font-size:12px;color:var(--muted);margin:0;line-height:1.55}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:17px}
+.more{font-size:11px;color:#8992a5}
+.done{font-size:11px;font-weight:800;color:#16804d}
+.card.completed{border-color:#a9dfc1}
+.card.completed:after{content:"✓";position:absolute;right:17px;bottom:14px;color:#16804d;font-weight:900;font-size:18px}
+.card.break{background:#f0f1f4}
+footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);font-size:12px;line-height:1.7}
+.modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal-backdrop.open{display:flex}
+.modal{width:min(440px,100%);background:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.2)}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal h3{font-size:24px;margin:16px 0 7px;letter-spacing:-.04em}
+.modal p{color:var(--muted);font-size:14px;line-height:1.65}
+.close{border:0;background:#f0f2f6;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:20px}
+.modal-actions{display:flex;gap:9px;margin-top:22px}
+.action{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer}
+.primary{background:#202b43;color:#fff;flex:1}
+.secondary{background:#f0f2f6;color:#3c465b}
+.note{font-size:11px!important;margin-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.wrap{width:min(100% - 24px,1100px)}header{padding-top:34px}.grid{gap:9px}.card{padding:14px;min-height:150px;border-radius:16px}.activity{font-size:16px}.card-top{margin-bottom:19px}.stat{padding:14px}.stat strong{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">ANNUAL TEAM PROGRAM · 2027</div>
+    <h1>TEAM CULTURE DAY</h1>
+    <div class="subtitle">우리 팀의 즐거운 1년 · 함께 경험하고, 함께 웃는 시간</div>
+    <div class="stats" aria-label="연간 활동 요약">
+      <div class="stat"><strong>10회</strong><span>연간 활동 예정</span></div>
+      <div class="stat"><strong>4명</strong><span>팀장 포함 참여 인원</span></div>
+      <div class="stat"><strong>4회</strong><span>영화 관람</span></div>
+      <div class="stat"><strong>6회</strong><span>체험·친목 활동</span></div>
+    </div>
+    <div class="legend" aria-label="활동 유형별 색상">
+      <span><i class="dot" style="background:#77a7ed"></i>영화</span>
+      <span><i class="dot" style="background:#65bd8b"></i>신체활동</span>
+      <span><i class="dot" style="background:#b18adf"></i>보드게임 카페</span>
+      <span><i class="dot" style="background:#aeb4c0"></i>휴식</span>
+    </div>
+  </header>
+  <div class="section-head">
+    <h2>2027 ACTIVITY CALENDAR</h2>
+    <p>월별 카드를 눌러 상세 내용을 확인하세요</p>
+  </div>
+  <main class="grid" id="calendar">
+    <button class="card movie" data-month="1" data-type="영화" data-title="영화관 관람" data-desc="함께 영화를 관람하며 편안하게 문화생활을 즐기는 시간입니다. 영화와 상영 시간은 추후 선정합니다.">
+      <div class="card-top"><span class="month">01 / JAN</span><span class="pill">영화</span></div><h3 class="activity">영화관 관람</h3><p class="description">새해 첫 문화회식</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card active" data-month="2" data-type="신체활동" data-title="볼링" data-desc="가볍게 몸을 움직이며 즐기는 볼링 활동입니다. 이용 장소와 시간을 추후 정합니다.">
+      <div class="card-top"><span class="month">02 / FEB</span><span class="pill">신체활동</span></div><h3 class="activity">볼링</h3><p class="description">가볍게 즐기는 실내 스포츠</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card board" data-month="3" data-type="보드게임 카페" data-title="보드게임 카페" data-desc="보드게임 카페에서 다양한 게임을 함께 즐기는 시간입니다. 방문 매장과 게임은 추후 선정합니다.">
+      <div class="card-top"><span class="month">03 / MAR</span><span class="pill">보드게임 카페</span></div><h3 class="activity">보드게임 카페</h3><p class="description">함께 즐기는 게임과 소통</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card movie" data-month="4" data-type="영화" data-title="영화관 관람" data-desc="분기 시작 문화활동으로 영화관을 방문합니다. 영화와 상영 시간은 추후 선정합니다.">
+      <div class="card-top"><span class="month">04 / APR</span><span class="pill">영화</span></div><h3 class="activity">영화관 관람</h3><p class="description">2분기 시작 · 영화 관람</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card active" data-month="5" data-type="신체활동" data-title="점핑 배틀" data-desc="점핑 배틀 체험을 진행합니다. 순천 및 인근 지역에서 성인 단체 이용이 가능한 매장과 예약 가능 여부를 사전에 확인합니다.">
+      <div class="card-top"><span class="month">05 / MAY</span><span class="pill">신체활동</span></div><h3 class="activity">점핑 배틀</h3><p class="description">이번 해의 이색 액티비티</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card board" data-month="6" data-type="보드게임 카페" data-title="보드게임 카페" data-desc="보드게임 카페에서 함께 게임을 즐깁니다. 방문 매장과 게임은 추후 선정합니다.">
+      <div class="card-top"><span class="month">06 / JUN</span><span class="pill">보드게임 카페</span></div><h3 class="activity">보드게임 카페</h3><p class="description">상반기 마무리 친목활동</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card movie" data-month="7" data-type="영화" data-title="영화관 관람" data-desc="분기 시작 문화활동으로 영화관을 방문합니다. 영화와 상영 시간은 추후 선정합니다.">
+      <div class="card-top"><span class="month">07 / JUL</span><span class="pill">영화</span></div><h3 class="activity">영화관 관람</h3><p class="description">3분기 시작 · 영화 관람</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card break" data-month="8" data-type="휴식" data-title="여름 휴식" data-desc="한여름에는 정기 문화회식 일정을 운영하지 않습니다.">
+      <div class="card-top"><span class="month">08 / AUG</span><span class="pill">휴식</span></div><h3 class="activity">SUMMER BREAK</h3><p class="description">한여름 휴식</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card board" data-month="9" data-type="보드게임 카페" data-title="보드게임 카페" data-desc="보드게임 카페에서 함께 게임을 즐깁니다. 방문 매장과 게임은 추후 선정합니다.">
+      <div class="card-top"><span class="month">09 / SEP</span><span class="pill">보드게임 카페</span></div><h3 class="activity">보드게임 카페</h3><p class="description">가을 친목활동</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card movie" data-month="10" data-type="영화" data-title="영화관 관람" data-desc="분기 시작 문화활동으로 영화관을 방문합니다. 영화와 상영 시간은 추후 선정합니다.">
+      <div class="card-top"><span class="month">10 / OCT</span><span class="pill">영화</span></div><h3 class="activity">영화관 관람</h3><p class="description">4분기 시작 · 영화 관람</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card active" data-month="11" data-type="신체활동" data-title="레이저 서바이벌 또는 VR 액티비티" data-desc="레이저 서바이벌 또는 VR 액티비티 중 하나를 선정합니다. 순천·광양·여수 인근에서 4명 이용이 가능한 장소를 확인한 후 확정합니다.">
+      <div class="card-top"><span class="month">11 / NOV</span><span class="pill">신체활동</span></div><h3 class="activity">레이저 서바이벌 / VR</h3><p class="description">연말 전 이색 체험</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+    <button class="card break" data-month="12" data-type="휴식" data-title="겨울 휴식" data-desc="한겨울에는 정기 문화회식 일정을 운영하지 않습니다.">
+      <div class="card-top"><span class="month">12 / DEC</span><span class="pill">휴식</span></div><h3 class="activity">WINTER BREAK</h3><p class="description">한겨울 휴식</p><div class="card-bottom"><span class="more">상세 내용 보기 ↗</span></div>
+    </button>
+  </main>
+  <footer>
+    <strong>운영 기준</strong><br>
+    팀장 포함 4명 · 연간 10회 · 음주 및 저녁식사 제외 · 문화·체험·친목활동 중심<br>
+    ※ 일정과 장소는 운영 상황에 따라 조정할 수 있습니다.
+  </footer>
+</div>
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><span class="eyebrow" id="modalMonth">MONTH</span><button class="close" id="close" aria-label="닫기">×</button></div>
+    <h3 id="modalTitle">활동명</h3><p id="modalDesc"></p>
+    <div class="modal-actions"><button class="action primary" id="toggleDone">진행 완료로 표시</button><button class="action secondary" id="close2">닫기</button></div>
+    <p class="note">완료 표시는 현재 사용 중인 브라우저에만 저장됩니다. 팀원 간 상태를 함께 공유하려면 별도의 공동 저장 기능이 필요합니다.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const cards = [...document.querySelectorAll('.card')];
+  const modal = document.getElementById('modal');
+  const closeButtons = [document.getElementById('close'), document.getElementById('close2')];
+  const doneButton = document.getElementById('toggleDone');
+  let currentCard = null;
+  const key = 'team-culture-2027-completed';
+  let completed = {};
+  try { completed = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) {}
+  function paint(card) {
+    const isDone = !!completed[card.dataset.month];
+    card.classList.toggle('completed', isDone);
+    const bottom = card.querySelector('.card-bottom');
+    let status = bottom.querySelector('.done');
+    if (isDone && !status) {
+      status = document.createElement('span');
+      status.className = 'done';
+      status.textContent = '완료';
+      bottom.appendChild(status);
+    } else if (!isDone && status) status.remove();
+  }
+  cards.forEach(card => {
+    paint(card);
+    card.addEventListener('click', () => {
+      currentCard = card;
+      document.getElementById('modalMonth').textContent = `2027년 ${card.dataset.month}월 · ${card.dataset.type}`;
+      document.getElementById('modalTitle').textContent = card.dataset.title;
+      document.getElementById('modalDesc').textContent = card.dataset.desc;
+      doneButton.textContent = completed[card.dataset.month] ? '완료 표시 해제' : '진행 완료로 표시';
+      modal.classList.add('open');
+    });
+  });
+  function close(){modal.classList.remove('open');currentCard=null;}
+  closeButtons.forEach(b=>b.addEventListener('click',close));
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  doneButton.addEventListener('click',()=>{
+    if(!currentCard)return;
+    const m=currentCard.dataset.month;
+    if(completed[m]) delete completed[m]; else completed[m]=true;
+    try { localStorage.setItem(key,JSON.stringify(completed)); } catch(e) {}
+    paint(currentCard);
+    doneButton.textContent=completed[m]?'완료 표시 해제':'진행 완료로 표시';
+  });
+})();
+</script>
+</body>
+</html>
