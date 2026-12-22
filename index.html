@@ -49,7 +49,6 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin
 .more{font-size:11px;color:#8992a5}
 .done{font-size:11px;font-weight:800;color:#16804d}
 .card.completed{border-color:#a9dfc1}
-.card.completed:after{content:"✓";position:absolute;right:17px;bottom:14px;color:#16804d;font-weight:900;font-size:18px}
 .card.break{background:#f0f1f4}
 footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);font-size:12px;line-height:1.7}
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
@@ -93,6 +92,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);f
 button.person:not(:disabled){cursor:pointer}button.person:disabled{opacity:1}
 .pboard{margin-top:16px}.pboard h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}
 .stamp.on{border-color:var(--c);color:var(--c)}
+#stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+#stamps .stamps{max-width:none;gap:8px}
+.card-bottom .people{order:1;margin-left:auto}.card-bottom .done{margin-left:0}
+@media(max-width:600px){#stamps{grid-template-columns:minmax(0,1fr)}.stamp{font-size:10px;white-space:pre-line;text-align:center;min-width:0}}
 </style>
 </head>
 <body>
