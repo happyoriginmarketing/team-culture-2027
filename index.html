@@ -96,10 +96,12 @@ button.person:not(:disabled){cursor:pointer}button.person:disabled{opacity:1}
 #stamps .stamps{max-width:none;gap:8px}
 .card-bottom .people{order:1;margin-left:auto}.card-bottom .done{margin-left:0}
 @media(max-width:600px){#stamps{grid-template-columns:minmax(0,1fr)}.stamp{font-size:10px;white-space:pre-line;text-align:center;min-width:0}}
+.tabs{display:flex;gap:8px;padding-top:18px}.tabs a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#59647a;text-decoration:none;font-size:13px;font-weight:800}.tabs a[aria-current]{background:#202b43;color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="tabs" aria-label="메뉴"><a href="index.html" aria-current="page">문화의날</a><a href="workshop.html">워크샵</a></nav>
   <header>
     <div class="eyebrow">ANNUAL TEAM PROGRAM · 2027</div>
     <h1>TEAM CULTURE DAY</h1>

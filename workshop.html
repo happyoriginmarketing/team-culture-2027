@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFF &amp; ON 워크샵</title>
+<style>
+:root{
+  --bg:#f6f7fb;--paper:#fff;--ink:#172033;--muted:#778096;--line:#e8ebf2;
+  --movie:#dceaff;--movie-ink:#2458a6;
+  --active:#dcf3e6;--active-ink:#176b43;
+  --board:#f0e4ff;--board-ink:#7040a0;
+  --break:#eceef2;--break-ink:#747b89;
+  --shadow:0 12px 34px rgba(31,43,71,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+button{font:inherit}
+.wrap{width:min(1100px,calc(100% - 36px));margin:0 auto}
+header{padding:48px 0 24px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;color:#65718a}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin:10px 0}
+.subtitle{color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 30px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px 18px;box-shadow:var(--shadow)}
+.stat strong{display:block;font-size:27px;letter-spacing:-.04em}
+.stat span{font-size:12px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 26px}
+.legend span{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#4c566d;background:#fff;border:1px solid var(--line);padding:8px 11px;border-radius:999px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}
+.section-head h2{font-size:19px;margin:0;letter-spacing:-.03em}
+.section-head p{font-size:12px;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:32px}
+.card{position:relative;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:18px;min-height:156px;cursor:pointer;box-shadow:0 4px 16px rgba(31,43,71,.035);transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card:focus-visible,button:focus-visible{outline:3px solid #819ef0;outline-offset:3px}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}
+.month{font-size:12px;font-weight:800;letter-spacing:.12em;color:#8992a5}
+.pill{font-size:11px;font-weight:800;border-radius:999px;padding:6px 9px}
+.movie .pill{background:var(--movie);color:var(--movie-ink)}
+.active .pill{background:var(--active);color:var(--active-ink)}
+.board .pill{background:var(--board);color:var(--board-ink)}
+.break .pill{background:var(--break);color:var(--break-ink)}
+.activity{font-size:19px;font-weight:800;letter-spacing:-.04em;margin:0 0 7px}
+.description{font-size:12px;color:var(--muted);margin:0;line-height:1.55}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:17px}
+.more{font-size:11px;color:#8992a5}
+.done{font-size:11px;font-weight:800;color:#16804d}
+.card.completed{border-color:#a9dfc1}
+.card.break{background:#f0f1f4}
+footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--muted);font-size:12px;line-height:1.7}
+.modal-backdrop{position:fixed;inset:0;background:rgba(16,24,40,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal-backdrop.open{display:flex}
+.modal{width:min(620px,100%);max-height:min(88vh,900px);overflow:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.2)}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800;color:#59647a}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe4ed;border-radius:10px;padding:11px 12px;font:inherit;font-size:14px;color:var(--ink);background:#fff}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #9bb5ef;border-color:#819ef0}.saved-line{font-size:12px;color:#16804d;min-height:18px;margin:10px 0 0}.map-link{font-size:12px;color:#2458a6;text-decoration:none;font-weight:700}.modal-actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}.modal-actions .primary{flex:1}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal h3{font-size:24px;margin:16px 0 7px;letter-spacing:-.04em}
+.modal p{color:var(--muted);font-size:14px;line-height:1.65}
+.close{border:0;background:#f0f2f6;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:20px}
+.modal-actions{display:flex;gap:9px;margin-top:22px}
+.action{border:0;border-radius:12px;padding:12px 14px;font-weight:800;cursor:pointer}
+.primary{background:#202b43;color:#fff;flex:1}
+.secondary{background:#f0f2f6;color:#3c465b}
+.note{font-size:11px!important;margin-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.detail-grid{grid-template-columns:1fr}.modal{padding:19px}.field.full{grid-column:auto}}
+@media(max-width:430px){.wrap{width:min(100% - 24px,1100px)}header{padding-top:34px}.grid{gap:9px}.card{padding:14px;min-height:150px;border-radius:16px}.activity{font-size:16px}.card-top{margin-bottom:19px}.stat{padding:14px}.stat strong{font-size:24px}}
+.admin-btn{margin-top:14px;font-size:12px}
+.login{width:min(360px,100%)}.login .field{margin-top:12px}
+[hidden]{display:none!important}
+.field input:disabled,.field select:disabled{background:#f6f7fb;color:var(--ink);opacity:1}
+.field{min-width:0}
+.field input[type="date"],.field input[type="time"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:44px}
+.field input::-webkit-date-and-time-value{text-align:left;margin:0}
+.dday{margin-top:22px;background:#202b43;color:#fff;border-radius:18px;padding:18px 20px}
+.dday strong{display:block;font-size:30px}.dday span{font-size:13px;color:#c5cde0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0 0 4px}.panel p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:460px}
+.stamp{aspect-ratio:1;border:2px dashed #cfd5e2;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.stamp.on{border:3px solid #c2413b;color:#c2413b;font-weight:900;transform:rotate(-9deg)}
+#names{width:100%;border:1px solid #dfe4ed;border-radius:10px;padding:11px;font:inherit;margin-bottom:10px}
+#winner{font-size:28px;font-weight:800;text-align:center;min-height:42px;margin-top:12px}
+.card-bottom{justify-content:flex-start;gap:10px;flex-wrap:wrap}.card-bottom .done{margin-left:auto}
+.people{display:inline-flex;gap:4px}
+.person{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--c);color:#fff;font-size:12px;font-weight:700;border:0;padding:0;flex:none}
+.person.absent{background:#c9ccd3;color:#5d626d}
+#attendance{margin:14px 0;font-size:13px}#attendance .person{width:40px;height:40px;font-size:15px;margin:6px 8px 0 0}
+button.person:not(:disabled){cursor:pointer}button.person:disabled{opacity:1}
+.pboard{margin-top:16px}.pboard h3{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}
+.stamp.on{border-color:var(--c);color:var(--c)}
+#stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+#stamps .stamps{max-width:none;gap:8px}
+.card-bottom .people{order:1;margin-left:auto}.card-bottom .done{margin-left:0}
+@media(max-width:600px){#stamps{grid-template-columns:minmax(0,1fr)}.stamp{font-size:10px;white-space:pre-line;text-align:center;min-width:0}}
+.tabs{display:flex;gap:8px;padding-top:18px}.tabs a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#59647a;text-decoration:none;font-size:13px;font-weight:800}.tabs a[aria-current]{background:#202b43;color:#fff}
+</style>
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.two .panel{margin:0}
+.panel{margin-bottom:16px}.line{display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.line b{min-width:56px;color:#2458a6}.pre{white-space:pre-line}.draw-btns{display:flex;gap:8px;flex-wrap:wrap}
+#result{font-size:19px;font-weight:800;margin-top:14px;white-space:pre-line}
+.person{width:34px;height:34px;margin-right:6px}
+.field textarea{min-height:130px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" aria-label="메뉴"><a href="index.html">문화의날</a><a href="workshop.html" aria-current="page">워크샵</a></nav>
+  <header>
+    <div class="eyebrow">1박 2일 TEAM WORKSHOP</div>
+    <h1>OFF &amp; ON 워크샵</h1>
+    <div class="subtitle">일은 잠시 끄고, 팀의 다음 1년을 켜는 시간</div>
+    <div class="dday"><strong id="dday"></strong><span id="when"></span></div>
+  </header>
+  <section class="panel"><h2 id="placeName"></h2><p id="placeAddr"></p><a class="map-link" id="map" target="_blank" rel="noopener" hidden>지도에서 보기 ↗</a></section>
+  <section class="panel"><h2>참석 인원</h2><p id="peopleHint"></p><div id="people"></div></section>
+  <div class="two">
+    <section class="panel"><h2>DAY 1 · OFF</h2><p>떠나고, 쉬고, 함께 놀기</p><div id="d1"></div></section>
+    <section class="panel"><h2>DAY 2 · ON</h2><p>정리하고, 내년을 그리기</p><div id="d2"></div></section>
+    <section class="panel"><h2>저녁 식사 메뉴</h2><p>1일차 저녁</p><div class="pre" id="dinnerText"></div></section>
+    <section class="panel"><h2>팀 게임</h2><p>1일차 밤</p><div class="pre" id="gameText"></div></section>
+    <section class="panel"><h2>차량·숙소</h2><div class="pre" id="moveText"></div></section>
+    <section class="panel"><h2>준비물</h2><div id="checkList"></div></section>
+  </div>
+  <section class="panel" style="margin-top:16px"><h2>내년에 해보고 싶은 것</h2><div id="wishList"></div></section>
+  <section class="panel"><h2>랜덤 뽑기</h2><p>참석자만 대상으로 뽑습니다. 결과는 저장되지 않아요.</p>
+    <div class="draw-btns"><button type="button" class="action primary" id="room">방 배정</button><button type="button" class="action secondary" id="driver">운전자 뽑기</button></div>
+    <div id="result" aria-live="polite"></div></section>
+  <footer><button type="button" class="action primary" id="editBtn" hidden>내용 편집</button>
+    <button type="button" class="action secondary admin-btn" id="adminBtn">관리자 로그인</button><div id="msg" role="alert"></div></footer>
+</div>
+<div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-label="워크샵 편집">
+  <form class="modal" id="editForm">
+    <div class="modal-head"><strong>워크샵 편집</strong><button type="button" class="close" id="editClose" aria-label="닫기">×</button></div>
+    <div class="detail-grid"><div class="field"><label for="start">출발일</label><input id="start" type="date"></div><div class="field"><label for="end">복귀일</label><input id="end" type="date"></div><div class="field full"><label for="place">장소 이름</label><input id="place" type="text"></div><div class="field full"><label for="address">주소</label><input id="address" type="text"></div><div class="field full"><label for="day1">1일차 일정 (한 줄에: 시간 | 내용)</label><textarea id="day1"></textarea></div><div class="field full"><label for="day2">2일차 일정</label><textarea id="day2"></textarea></div><div class="field full"><label for="dinner">저녁 식사 메뉴</label><textarea id="dinner"></textarea></div><div class="field full"><label for="game">팀 게임 (게임 이름, 규칙, 상품 등)</label><textarea id="game"></textarea></div><div class="field full"><label for="move">차량·숙소 안내</label><textarea id="move"></textarea></div><div class="field full"><label for="checks">준비물 (한 줄에: 준비물 | 담당)</label><textarea id="checks"></textarea></div><div class="field full"><label for="wishes">내년에 해보고 싶은 것 (한 줄에: 성 | 내용)</label><textarea id="wishes"></textarea></div></div>
+    <p class="saved-line" id="saveMsg" aria-live="polite"></p>
+    <div class="modal-actions"><button class="action primary">저장</button></div>
+  </form>
+</div>
+<div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-label="관리자 로그인">
+  <form class="modal login" id="loginForm">
+    <div class="modal-head"><strong>관리자 로그인</strong><button type="button" class="close" id="loginClose" aria-label="닫기">×</button></div>
+    <div class="field"><label for="email">이메일</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <p class="saved-line" id="loginMsg" aria-live="polite"></p>
+    <div class="modal-actions"><button class="action primary">로그인</button></div>
+  </form>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = 'https://xeoebdorfzdikjpbiebr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_g1m1POleqA8pzA8VNbIvSw_JIx6J-xB';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const PEOPLE = [['김','#2563eb'],['손','#0f8a5f'],['백','#7c3aed'],['조','#d9480f']];
+const KEYS = ['start','end','place','address','day1','day2','dinner','game','move','checks','wishes'];
+const DEFAULTS = {
+  day1: '10:00 | 출발\n12:30 | 점심\n15:00 | 체크인\n16:00 | OFF 체험 활동\n18:30 | 저녁 식사\n20:30 | 팀 게임',
+  day2: '09:00 | 아침 식사\n10:00 | ON 회의: 올해 돌아보기·내년 목표\n11:30 | 체크아웃\n12:00 | 점심 후 복귀'
+};
+let data = {}, isAdmin = false, loaded = false;
+const $ = function (id) { return document.getElementById(id); };
+const val = function (k) { return data[k] || DEFAULTS[k] || ''; };
+function lines(id, text, empty) {
+  const box = $(id); box.textContent = '';
+  const rows = text.split('\n').filter(function (r) { return r.trim(); });
+  if (!rows.length) box.textContent = empty;
+  rows.forEach(function (row) {
+    const i = row.indexOf('|'), el = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span');
+    el.className = 'line';
+    b.textContent = i < 0 ? '·' : row.slice(0, i).trim(); t.textContent = row.slice(i + 1).trim();
+    el.append(b, t); box.appendChild(el);
+  });
+}
+const absent = function () { return data.absent || []; };
+async function save(next) {
+  if (!loaded) return '저장된 내용을 먼저 불러와야 합니다. 새로고침해 주세요.';
+  const { error } = await db.from('workshop_data').upsert({ id: 1, data: next });
+  if (error) return '저장 실패: ' + error.message;
+  data = next; render(); return '';
+}
+function render() {
+  const start = val('start'), dday = $('dday');
+  if (start) {
+    const p = start.split('-').map(Number), now = new Date();
+    const n = Math.round((new Date(p[0], p[1] - 1, p[2]) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    dday.textContent = n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '다녀온 워크샵';
+  } else dday.textContent = '날짜 미정';
+  $('when').textContent = start ? start + (val('end') ? ' ~ ' + val('end') : '') : '1박 2일';
+  $('placeName').textContent = val('place') || '장소 미정';
+  $('placeAddr').textContent = val('address');
+  const q = val('address') || val('place');
+  $('map').hidden = !q; if (q) $('map').href = 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+  lines('d1', val('day1'), ''); lines('d2', val('day2'), '');
+  $('dinnerText').textContent = val('dinner') || '추후 안내';
+  $('gameText').textContent = val('game') || '추후 안내';
+  $('moveText').textContent = val('move') || '추후 안내';
+  lines('checkList', val('checks'), '추후 안내'); lines('wishList', val('wishes'), '아직 없어요');
+  $('peopleHint').textContent = isAdmin ? '누르면 참석/불참이 바로 저장됩니다.' : '회색은 불참입니다.';
+  const box = $('people'); box.textContent = '';
+  PEOPLE.forEach(function (p) {
+    const b = document.createElement('button'), off = absent().indexOf(p[0]) >= 0;
+    b.type = 'button'; b.className = 'person' + (off ? ' absent' : ''); b.style.setProperty('--c', p[1]);
+    b.textContent = p[0]; b.disabled = !isAdmin; b.setAttribute('aria-label', p[0] + (off ? ' 불참' : ' 참석'));
+    b.onclick = async function () {
+      box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+      const list = off ? absent().filter(function (n) { return n !== p[0]; }) : absent().concat(p[0]);
+      const error = await save(Object.assign({}, data, { absent: list }));
+      if (error) { $('msg').textContent = error; render(); }
+    };
+    box.appendChild(b);
+  });
+  $('editBtn').hidden = !isAdmin;
+}
+function shuffled() {
+  const a = PEOPLE.map(function (p) { return p[0]; }).filter(function (n) { return absent().indexOf(n) < 0; });
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+$('room').onclick = function () {
+  const a = shuffled(), rooms = [];
+  for (let i = 0; i < a.length; i += 2) rooms.push('🛏 ' + (rooms.length + 1) + '번 방: ' + a.slice(i, i + 2).join(', '));
+  $('result').textContent = rooms.join('\n') || '참석자가 없습니다';
+};
+$('driver').onclick = function () { const a = shuffled(); $('result').textContent = a.length ? '🚗 운전자: ' + a[0] : '참석자가 없습니다'; };
+async function refreshAdmin() {
+  const { data: ok } = await db.rpc('is_team_admin');
+  isAdmin = ok === true; $('adminBtn').textContent = isAdmin ? '로그아웃' : '관리자 로그인'; render();
+}
+$('adminBtn').onclick = async function () {
+  if (isAdmin) { await db.auth.signOut(); await refreshAdmin(); } else $('loginModal').classList.add('open');
+};
+$('loginClose').onclick = function () { $('loginModal').classList.remove('open'); };
+$('loginForm').onsubmit = async function (e) {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+  if (error) { $('loginMsg').textContent = '로그인 실패: 이메일과 비밀번호를 확인하세요.'; return; }
+  await refreshAdmin();
+  if (!isAdmin) { $('loginMsg').textContent = '관리자 계정이 아닙니다.'; await db.auth.signOut(); return; }
+  e.target.reset(); $('loginMsg').textContent = ''; $('loginModal').classList.remove('open');
+};
+$('editBtn').onclick = function () {
+  KEYS.forEach(function (k) { $(k).value = val(k); }); $('saveMsg').textContent = ''; $('editModal').classList.add('open');
+};
+$('editClose').onclick = function () { $('editModal').classList.remove('open'); };
+$('editForm').onsubmit = async function (e) {
+  e.preventDefault();
+  const next = Object.assign({}, data);
+  KEYS.forEach(function (k) { next[k] = $(k).value.trim(); });
+  $('saveMsg').textContent = '저장 중…';
+  $('saveMsg').textContent = (await save(next)) || '저장되었습니다.';
+};
+async function load() {
+  const { data: rows, error } = await db.from('workshop_data').select('data');
+  if (error) { $('msg').textContent = '저장된 내용을 불러오지 못했습니다: ' + error.message; return; }
+  data = (rows[0] && rows[0].data) || {}; loaded = true; render();
+}
+render(); load(); refreshAdmin();
+</script>
+</body>
+</html>
