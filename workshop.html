@@ -118,6 +118,7 @@ button.person:not(:disabled){cursor:pointer}button.person:disabled{opacity:1}
   </header>
   <section class="panel"><h2 id="placeName"></h2><p id="placeAddr"></p><a class="map-link" id="map" target="_blank" rel="noopener" hidden>지도에서 보기 ↗</a></section>
   <section class="panel"><h2>참석 인원</h2><p id="peopleHint"></p><div id="people"></div></section>
+  <section class="panel"><h2>날씨·옷차림</h2><p>출발 전 확인하세요</p><div class="pre" id="weatherText"></div></section>
   <div class="two">
     <section class="panel"><h2>DAY 1 · OFF</h2><p>떠나고, 쉬고, 함께 놀기</p><div id="d1"></div></section>
     <section class="panel"><h2>DAY 2 · ON</h2><p>정리하고, 내년을 그리기</p><div id="d2"></div></section>
@@ -127,8 +128,12 @@ button.person:not(:disabled){cursor:pointer}button.person:disabled{opacity:1}
     <section class="panel"><h2>준비물</h2><div id="checkList"></div></section>
   </div>
   <section class="panel" style="margin-top:16px"><h2>내년에 해보고 싶은 것</h2><div id="wishList"></div></section>
+  <section class="panel"><h2>게임 점수판</h2><p>1등에게는 왕관 👑</p><div id="scoreList"></div></section>
+  <section class="panel"><h2>밸런스 게임</h2><p>저녁에 하나씩 뽑아 이야기해요</p><button type="button" class="action primary" id="balance">질문 뽑기</button><div id="question" aria-live="polite" style="font-size:20px;font-weight:800;margin-top:14px"></div></section>
+  <section class="panel"><h2>팀 약속 카드</h2><p>2일차 ON 회의에서 정한 목표와 다짐</p><div id="promiseList"></div></section>
+  <section class="panel"><h2>예산·정산</h2><p>단위: 원</p><div id="budgetList"></div></section>
   <section class="panel"><h2>랜덤 뽑기</h2><p>참석자만 대상으로 뽑습니다. 결과는 저장되지 않아요.</p>
-    <div class="draw-btns"><button type="button" class="action primary" id="room">방 배정</button><button type="button" class="action secondary" id="driver">운전자 뽑기</button></div>
+    <div class="draw-btns"><button type="button" class="action primary" id="driver">운전자 뽑기</button></div>
     <div id="result" aria-live="polite"></div></section>
   <footer><button type="button" class="action primary" id="editBtn" hidden>내용 편집</button>
     <button type="button" class="action secondary admin-btn" id="adminBtn">관리자 로그인</button><div id="msg" role="alert"></div></footer>
@@ -136,7 +141,7 @@ button.person:not(:disabled){cursor:pointer}button.person:disabled{opacity:1}
 <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-label="워크샵 편집">
   <form class="modal" id="editForm">
     <div class="modal-head"><strong>워크샵 편집</strong><button type="button" class="close" id="editClose" aria-label="닫기">×</button></div>
-    <div class="detail-grid"><div class="field"><label for="start">출발일</label><input id="start" type="date"></div><div class="field"><label for="end">복귀일</label><input id="end" type="date"></div><div class="field full"><label for="place">장소 이름</label><input id="place" type="text"></div><div class="field full"><label for="address">주소</label><input id="address" type="text"></div><div class="field full"><label for="day1">1일차 일정 (한 줄에: 시간 | 내용)</label><textarea id="day1"></textarea></div><div class="field full"><label for="day2">2일차 일정</label><textarea id="day2"></textarea></div><div class="field full"><label for="dinner">저녁 식사 메뉴</label><textarea id="dinner"></textarea></div><div class="field full"><label for="game">팀 게임 (게임 이름, 규칙, 상품 등)</label><textarea id="game"></textarea></div><div class="field full"><label for="move">차량·숙소 안내</label><textarea id="move"></textarea></div><div class="field full"><label for="checks">준비물 (한 줄에: 준비물 | 담당)</label><textarea id="checks"></textarea></div><div class="field full"><label for="wishes">내년에 해보고 싶은 것 (한 줄에: 성 | 내용)</label><textarea id="wishes"></textarea></div></div>
+    <div class="detail-grid"><div class="field"><label for="start">출발일</label><input id="start" type="date"></div><div class="field"><label for="end">복귀일</label><input id="end" type="date"></div><div class="field full"><label for="place">장소 이름</label><input id="place" type="text"></div><div class="field full"><label for="address">주소</label><input id="address" type="text"></div><div class="field full"><label for="day1">1일차 일정 (한 줄에: 시간 | 내용)</label><textarea id="day1"></textarea></div><div class="field full"><label for="day2">2일차 일정</label><textarea id="day2"></textarea></div><div class="field full"><label for="weather">날씨·옷차림</label><textarea id="weather"></textarea></div><div class="field full"><label for="questions">밸런스 게임 질문 (한 줄에 하나)</label><textarea id="questions"></textarea></div><div class="field full"><label for="promises">팀 약속 (한 줄에: 팀 또는 성 | 다짐)</label><textarea id="promises"></textarea></div><div class="field full"><label for="budget">총예산 (숫자만)</label><input id="budget" type="text" inputmode="numeric"></div><div class="field full"><label for="costs">지출 (한 줄에: 항목 | 금액)</label><textarea id="costs"></textarea></div><div class="field full"><label for="dinner">저녁 식사 메뉴</label><textarea id="dinner"></textarea></div><div class="field full"><label for="game">팀 게임 (게임 이름, 규칙, 상품 등)</label><textarea id="game"></textarea></div><div class="field full"><label for="move">차량·숙소 안내</label><textarea id="move"></textarea></div><div class="field full"><label for="checks">준비물 (한 줄에: 준비물 | 담당)</label><textarea id="checks"></textarea></div><div class="field full"><label for="wishes">내년에 해보고 싶은 것 (한 줄에: 성 | 내용)</label><textarea id="wishes"></textarea></div></div>
     <p class="saved-line" id="saveMsg" aria-live="polite"></p>
     <div class="modal-actions"><button class="action primary">저장</button></div>
   </form>
@@ -156,8 +161,9 @@ const SUPABASE_URL = 'https://xeoebdorfzdikjpbiebr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_g1m1POleqA8pzA8VNbIvSw_JIx6J-xB';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const PEOPLE = [['김','#2563eb'],['손','#0f8a5f'],['백','#7c3aed'],['조','#d9480f']];
-const KEYS = ['start','end','place','address','day1','day2','dinner','game','move','checks','wishes'];
+const KEYS = ['weather','questions','promises','budget','costs','start','end','place','address','day1','day2','dinner','game','move','checks','wishes'];
 const DEFAULTS = {
+  questions: '산 vs 바다\n여름 휴가 vs 겨울 휴가\n아침형 vs 저녁형\n계획 여행 vs 즉흥 여행\n찍먹 vs 부먹\n로또 1등 vs 1년 유급휴가',
   day1: '10:00 | 출발\n12:30 | 점심\n15:00 | 체크인\n16:00 | OFF 체험 활동\n18:30 | 저녁 식사\n20:30 | 팀 게임',
   day2: '09:00 | 아침 식사\n10:00 | ON 회의: 올해 돌아보기·내년 목표\n11:30 | 체크아웃\n12:00 | 점심 후 복귀'
 };
@@ -182,6 +188,48 @@ async function save(next) {
   if (error) return '저장 실패: ' + error.message;
   data = next; render(); return '';
 }
+const money = function (t) { const c = String(t).replace(/[,원\s]/g, ''); return /^\d+$/.test(c) ? Number(c) : null; };
+function renderBudget() {
+  let sum = 0, bad = 0;
+  const rows = val('costs').split('\n').filter(function (r) { return r.trim(); }).map(function (r) {
+    const i = r.indexOf('|'), n = i < 0 ? null : money(r.slice(i + 1));
+    if (n === null) { bad++; return r + ' (금액 확인)'; }
+    sum += n; return r.slice(0, i).trim() + ' | ' + n.toLocaleString() + '원';
+  });
+  const total = money(val('budget'));
+  rows.push('지출 합계 | ' + sum.toLocaleString() + '원' + (bad ? ' (확인 필요 ' + bad + '건 제외)' : ''));
+  if (total !== null) rows.push('남은 예산 | ' + (total - sum).toLocaleString() + '원');
+  lines('budgetList', rows.join('\n'), '');
+}
+function renderScores() {
+  const box = $('scoreList'), scores = data.scores || {};
+  const best = Math.max.apply(null, PEOPLE.map(function (p) { return scores[p[0]] || 0; }));
+  box.textContent = '';
+  PEOPLE.forEach(function (p) {
+    const score = scores[p[0]] || 0, row = document.createElement('div'), name = document.createElement('span'), text = document.createElement('b');
+    row.className = 'line'; row.style.alignItems = 'center';
+    name.className = 'person'; name.style.setProperty('--c', p[1]); name.textContent = p[0];
+    text.textContent = score + '점' + (best > 0 && score === best ? ' 👑' : ''); text.style.flex = '1';
+    row.append(name, text);
+    if (isAdmin) [-1, 1].forEach(function (d) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'action secondary'; btn.textContent = d > 0 ? '+1' : '−1';
+      btn.setAttribute('aria-label', p[0] + ' 점수 ' + btn.textContent);
+      btn.onclick = async function () {
+        box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+        const next = Object.assign({}, data.scores); next[p[0]] = score + d;
+        const error = await save(Object.assign({}, data, { scores: next }));
+        if (error) { $('msg').textContent = error; render(); }
+      };
+      row.appendChild(btn);
+    });
+    box.appendChild(row);
+  });
+}
+$('balance').onclick = function () {
+  const list = val('questions').split('\n').filter(function (r) { return r.trim() && r !== $('question').textContent; });
+  if (list.length) $('question').textContent = list[Math.floor(Math.random() * list.length)];
+};
 function render() {
   const start = val('start'), dday = $('dday');
   if (start) {
@@ -199,6 +247,9 @@ function render() {
   $('gameText').textContent = val('game') || '추후 안내';
   $('moveText').textContent = val('move') || '추후 안내';
   lines('checkList', val('checks'), '추후 안내'); lines('wishList', val('wishes'), '아직 없어요');
+  $('weatherText').textContent = val('weather') || '추후 안내';
+  lines('promiseList', val('promises'), '아직 없어요');
+  renderBudget(); renderScores();
   $('peopleHint').textContent = isAdmin ? '누르면 참석/불참이 바로 저장됩니다.' : '회색은 불참입니다.';
   const box = $('people'); box.textContent = '';
   PEOPLE.forEach(function (p) {
@@ -220,11 +271,6 @@ function shuffled() {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
 }
-$('room').onclick = function () {
-  const a = shuffled(), rooms = [];
-  for (let i = 0; i < a.length; i += 2) rooms.push('🛏 ' + (rooms.length + 1) + '번 방: ' + a.slice(i, i + 2).join(', '));
-  $('result').textContent = rooms.join('\n') || '참석자가 없습니다';
-};
 $('driver').onclick = function () { const a = shuffled(); $('result').textContent = a.length ? '🚗 운전자: ' + a[0] : '참석자가 없습니다'; };
 async function refreshAdmin() {
   const { data: ok } = await db.rpc('is_team_admin');
